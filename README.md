@@ -58,24 +58,28 @@ npm run preview
 
 ## Deploy miễn phí
 
-### Cloudflare Pages (Khuyến nghị)
+### Cloudflare Workers Static Assets
 
-Repo đã cấu hình sẵn `.node-version` (`22`), `public/_headers` (bảo mật + cache immutable cho `/_astro/*`) và `wrangler.jsonc`.
+Tệp `wrangler.jsonc` cấu hình Worker `node-lang` phục vụ thư mục `dist/`. Astro sao chép `public/_headers` vào thư mục này khi build.
+
+```powershell
+npm run build
+npx wrangler deploy
+```
+
+Xem [hướng dẫn Workers Static Assets của Cloudflare](https://developers.cloudflare.com/workers/static-assets/get-started/).
+
+### Cloudflare Pages
+
+Nếu dùng dự án Cloudflare Pages tích hợp Git, cấu hình thư mục đầu ra trong Dashboard.
 
 1. Vào **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git** và chọn repo `node_lang`.
 2. Điền thông số build:
    - **Framework preset:** `Astro`
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
-   - *(Node.js 22 được tự động nhận diện qua `.node-version`, không cần thêm `BASE_PATH`)*
+   - Dùng Node.js 22 theo `.node-version` và để trống `BASE_PATH` khi phục vụ ở đường dẫn gốc.
 3. Bấm **Save and Deploy**.
-
-Hoặc deploy trực tiếp từ terminal bằng Wrangler:
-
-```powershell
-npm run build
-npx wrangler pages deploy dist --project-name=node-lang
-```
 
 ### GitHub Pages
 

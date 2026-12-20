@@ -29,7 +29,3 @@ export function getExampleSource(relativePath: string): string {
   }
   return source
 }
-
-export function listAvailableExamples(): string[] {
-  return Array.from(normalizedExamples.keys()).sort()
-}

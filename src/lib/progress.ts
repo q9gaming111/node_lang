@@ -1,7 +1,7 @@
 export const PROGRESS_STORAGE_KEY = 'nodejs-be-astro:progress-v1'
 export const PROGRESS_EVENT = 'nodejs-progress-changed'
 
-export interface ProgressSnapshot {
+interface ProgressSnapshot {
   version: 1
   updatedAt: string
   completedLessons: string[]
@@ -23,7 +23,7 @@ export function loadCompletedLessons(validIds?: Set<string>): string[] {
   }
 }
 
-export function saveCompletedLessons(ids: string[]): ProgressSnapshot {
+function saveCompletedLessons(ids: string[]): void {
   const unique = Array.from(new Set(ids)).sort()
   const snapshot: ProgressSnapshot = {
     version: 1,
@@ -34,7 +34,6 @@ export function saveCompletedLessons(ids: string[]): ProgressSnapshot {
     window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(snapshot))
     window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: snapshot }))
   }
-  return snapshot
 }
 
 export function toggleLessonProgress(lessonId: string, validIds?: Set<string>): boolean {
