@@ -56,9 +56,27 @@ npm run build
 npm run preview
 ```
 
-Khi deploy lên GitHub Pages dưới subpath (ví dụ `/nodejs-learn/`):
+## Deploy miễn phí
+
+### Cloudflare Pages (Khuyến nghị)
+
+Repo đã cấu hình sẵn `.node-version` (`22`), `public/_headers` (bảo mật + cache immutable cho `/_astro/*`) và `wrangler.jsonc`.
+
+1. Vào **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git** và chọn repo `node_lang`.
+2. Điền thông số build:
+   - **Framework preset:** `Astro`
+   - **Build command:** `npm run build`
+   - **Build output directory:** `dist`
+   - *(Node.js 22 được tự động nhận diện qua `.node-version`, không cần thêm `BASE_PATH`)*
+3. Bấm **Save and Deploy**.
+
+Hoặc deploy trực tiếp từ terminal bằng Wrangler:
 
 ```powershell
-$env:BASE_PATH = "/nodejs-learn/"
 npm run build
+npx wrangler pages deploy dist --project-name=node-lang
 ```
+
+### GitHub Pages
+
+Repo đã có sẵn `.github/workflows/deploy.yml` (tự động test + build với `BASE_PATH=/<repo>/`). Chỉ cần vào **Settings → Pages → Source: GitHub Actions**.
