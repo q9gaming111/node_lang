@@ -1,0 +1,97 @@
+---
+import { withBase } from '../lib/curriculum'
+
+interface Props {
+  showSidebarToggle?: boolean
+}
+
+const { showSidebarToggle = true } = Astro.props
+---
+
+<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3">
+      {showSidebarToggle && (
+        <button
+          id="mobile-sidebar-toggle"
+          type="button"
+          aria-label="Mở menu lộ trình"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 lg:hidden dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      )}
+
+      <a href={withBase('')} class="flex items-center gap-2.5 font-semibold tracking-tight text-slate-900 dark:text-white">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold text-white shadow-sm">
+          JS
+        </span>
+        <span class="text-base sm:text-lg">
+          Node.js <span class="text-emerald-600 dark:text-emerald-400">Backend</span>
+        </span>
+      </a>
+    </div>
+
+    <nav class="hidden items-center gap-5 text-sm font-medium text-slate-600 md:flex dark:text-slate-300">
+      <a href={withBase('')} class="hover:text-emerald-600 dark:hover:text-emerald-400">
+        Lộ trình
+      </a>
+      <a href={withBase('getting-started')} class="hover:text-emerald-600 dark:hover:text-emerald-400">
+        Bắt đầu
+      </a>
+      <a href={withBase('lessons/01-foundations/01-event-loop')} class="hover:text-emerald-600 dark:hover:text-emerald-400">
+        Bài 1
+      </a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button
+        id="open-search-btn"
+        type="button"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-600 transition hover:border-emerald-400 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-emerald-500 dark:hover:text-white"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6.5 6.5a7.5 7.5 0 0 0 10.15 10.15Z" />
+        </svg>
+        <span class="hidden sm:inline">Tìm bài học...</span>
+        <kbd class="hidden rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-medium text-slate-500 sm:inline dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+          Ctrl K
+        </kbd>
+      </button>
+
+      <button
+        id="theme-toggle-btn"
+        type="button"
+        aria-label="Chuyển giao diện Sáng / Tối"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
+      >
+        <svg class="hidden h-4 w-4 dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5M12 19.5V21M4.22 4.22l1.06 1.06M18.72 18.72l1.06 1.06M3 12h1.5M19.5 12H21M4.22 19.78l1.06-1.06M18.72 5.28l1.06-1.06M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+        </svg>
+        <svg class="block h-4 w-4 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const themeBtn = document.getElementById('theme-toggle-btn')
+  themeBtn?.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark')
+    localStorage.setItem('nodejs-be-theme', isDark ? 'dark' : 'light')
+  })
+
+  const mobileToggle = document.getElementById('mobile-sidebar-toggle')
+  mobileToggle?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('toggle-mobile-sidebar'))
+  })
+
+  const openSearchBtn = document.getElementById('open-search-btn')
+  openSearchBtn?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('open-search-modal'))
+  })
+</script>

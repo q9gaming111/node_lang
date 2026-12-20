@@ -1,0 +1,59 @@
+---
+import '../styles/global.css'
+import type { CollectionEntry } from 'astro:content'
+import Header from '../components/Header.astro'
+import Sidebar from '../components/Sidebar.astro'
+import SearchModal from '../components/SearchModal.astro'
+
+interface Props {
+  title: string
+  description?: string
+  lessons: CollectionEntry<'lessons'>[]
+  currentLessonId?: string
+  showSidebar?: boolean
+}
+
+const {
+  title,
+  description = 'Lộ trình học Node.js Backend từ cơ bản đến nâng cao — 6 Chương / 18 Bài học nhỏ kèm ví dụ TypeScript chạy thật.',
+  lessons,
+  currentLessonId,
+  showSidebar = true,
+} = Astro.props
+
+const fullTitle = title === 'Node.js Backend Roadmap' ? title : `${title} | Node.js Backend Roadmap`
+---
+
+<!doctype html>
+<html lang="vi" class="h-full antialiased">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{fullTitle}</title>
+    <script is:inline>
+      ;(function () {
+        const stored = localStorage.getItem('nodejs-be-theme')
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (stored === 'dark' || (!stored && prefersDark)) {
+          document.documentElement.classList.add('dark')
+        }
+      })()
+    </script>
+  </head>
+  <body class="min-h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <Header showSidebarToggle={showSidebar} />
+
+    <div class="mx-auto flex max-w-7xl">
+      {showSidebar && (
+        <Sidebar lessons={lessons} currentLessonId={currentLessonId} />
+      )}
+
+      <main class="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-10">
+        <slot />
+      </main>
+    </div>
+
+    <SearchModal />
+  </body>
+</html>

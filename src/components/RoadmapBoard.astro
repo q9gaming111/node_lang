@@ -1,0 +1,292 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { groupLessonsByChapter, LEVELS, lessonUrl } from '../lib/curriculum'
+
+interface Props {
+  lessons: CollectionEntry<'lessons'>[]
+}
+
+const { lessons } = Astro.props
+const chapters = groupLessonsByChapter(lessons)
+const allLessonIds = lessons.map((l) => l.id)
+---
+
+<section id="roadmap-board" data-all-ids={JSON.stringify(allLessonIds)} class="space-y-6">
+  <!-- Progress & Controls Toolbar -->
+  <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/70">
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Tiến độ lộ trình Backend</h2>
+          <span
+            id="board-progress-badge"
+            class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+          >
+            0 / {lessons.length} bài (0%)
+          </span>
+        </div>
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+          Trạng thái tự động lưu trên trình duyệt (<code class="text-xs">localStorage</code>). Bạn có thể sao lưu hoặc chuyển máy bằng file JSON.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="export-progress-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-emerald-400 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500"
+        >
+          ⬇ Export JSON
+        </button>
+        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-emerald-400 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500">
+          ⬆ Import JSON
+          <input id="import-progress-input" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+        <button
+          id="reset-progress-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-950"
+        >
+          ↺ Đặt lại
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+      <div
+        id="board-progress-bar"
+        class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300"
+        style="width: 0%"
+      ></div>
+    </div>
+
+    <p id="progress-status-msg" class="mt-2 hidden text-xs font-medium"></p>
+
+    <!-- Level Filter Tabs -->
+    <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+      <span class="mr-1 text-xs font-medium text-slate-500 dark:text-slate-400">Lọc cấp độ:</span>
+      <button
+        type="button"
+        data-level-filter="all"
+        class="level-filter-btn rounded-full bg-slate-900 px-3.5 py-1 text-xs font-semibold text-white transition dark:bg-emerald-600"
+      >
+        Tất cả (18 bài)
+      </button>
+      <button
+        type="button"
+        data-level-filter="basic"
+        class="level-filter-btn rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-medium text-slate-600 transition hover:border-emerald-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+      >
+        Cơ bản (6 bài)
+      </button>
+      <button
+        type="button"
+        data-level-filter="intermediate"
+        class="level-filter-btn rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-medium text-slate-600 transition hover:border-sky-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+      >
+        Trung cấp · Job-Ready (6 bài)
+      </button>
+      <button
+        type="button"
+        data-level-filter="advanced"
+        class="level-filter-btn rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-medium text-slate-600 transition hover:border-amber-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+      >
+        Nâng cao (6 bài)
+      </button>
+    </div>
+  </div>
+
+  <!-- 6 Chapters Grid -->
+  <div class="grid gap-5 md:grid-cols-2">
+    {chapters.map((chapter) => {
+      const level = LEVELS[chapter.level]
+      const chapterLessonIds = chapter.lessons.map((l) => l.id)
+      return (
+        <article
+          data-chapter-card={chapter.id}
+          data-chapter-level={chapter.level}
+          data-chapter-lessons={JSON.stringify(chapterLessonIds)}
+          class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-emerald-300 dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-emerald-700/80"
+        >
+          <div class="mb-3 flex items-start justify-between gap-3">
+            <span class={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${level.badgeClass}`}>
+              {level.label}
+            </span>
+            <span
+              data-chapter-count={chapter.id}
+              class="text-xs font-semibold text-slate-500 dark:text-slate-400"
+            >
+              0 / {chapter.lessons.length} hoàn thành
+            </span>
+          </div>
+
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">
+            {chapter.title}
+          </h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            {chapter.summary}
+          </p>
+
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            {chapter.stackTags.map((tag) => (
+              <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <!-- Chapter Progress Bar -->
+          <div class="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div
+              data-chapter-bar={chapter.id}
+              class="h-full rounded-full bg-emerald-500 transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+
+          <!-- 3 Bite-sized Lessons List -->
+          <ul class="mt-4 space-y-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+            {chapter.lessons.map((lesson) => (
+              <li class="flex items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  data-roadmap-check={lesson.id}
+                  aria-label={`Đánh dấu hoàn thành Bài ${lesson.data.order}: ${lesson.data.title}`}
+                  class="mt-1 h-4 w-4 cursor-pointer rounded border-slate-300 accent-emerald-600 dark:border-slate-600"
+                />
+                <div class="min-w-0 flex-1">
+                  <a
+                    href={lessonUrl(lesson)}
+                    class="group flex items-baseline justify-between gap-2 text-sm font-medium text-slate-800 hover:text-emerald-600 dark:text-slate-200 dark:hover:text-emerald-400"
+                  >
+                    <span class="leading-snug">
+                      <span class="mr-1 font-mono text-xs text-slate-400">
+                        {String(lesson.data.order).padStart(2, '0')}
+                      </span>
+                      {lesson.data.title}
+                    </span>
+                    <span class="shrink-0 text-[11px] text-slate-400 group-hover:text-emerald-500">
+                      {lesson.data.examples.length} VD →
+                    </span>
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </article>
+      )
+    })}
+  </div>
+</section>
+
+<script>
+  import {
+    exportProgressJson,
+    importProgressJson,
+    loadCompletedLessons,
+    PROGRESS_EVENT,
+    PROGRESS_STORAGE_KEY,
+    resetLessonProgress,
+    toggleLessonProgress,
+  } from '../lib/progress'
+
+  const board = document.getElementById('roadmap-board')
+  const rawAll = board?.getAttribute('data-all-ids')
+  const validIds = new Set<string>(rawAll ? JSON.parse(rawAll) : [])
+
+  const statusMsg = document.getElementById('progress-status-msg')
+  function showStatus(text: string, isError = false) {
+    if (!statusMsg) return
+    statusMsg.textContent = text
+    statusMsg.classList.remove('hidden', 'text-emerald-600', 'dark:text-emerald-400', 'text-rose-600', 'dark:text-rose-400')
+    statusMsg.classList.add(
+      isError ? 'text-rose-600' : 'text-emerald-600',
+      isError ? 'dark:text-rose-400' : 'dark:text-emerald-400'
+    )
+  }
+
+  function renderBoardProgress() {
+    const completed = new Set(loadCompletedLessons(validIds))
+    const total = validIds.size
+    const pct = total > 0 ? Math.round((completed.size / total) * 100) : 0
+
+    const badge = document.getElementById('board-progress-badge')
+    const bar = document.getElementById('board-progress-bar')
+    if (badge) badge.textContent = `${completed.size} / ${total} bài (${pct}%)`
+    if (bar) bar.style.width = `${pct}%`
+
+    document.querySelectorAll<HTMLInputElement>('[data-roadmap-check]').forEach((cb) => {
+      const id = cb.getAttribute('data-roadmap-check') || ''
+      cb.checked = completed.has(id)
+    })
+
+    document.querySelectorAll<HTMLElement>('[data-chapter-card]').forEach((card) => {
+      const chapterId = card.getAttribute('data-chapter-card') || ''
+      const ids: string[] = JSON.parse(card.getAttribute('data-chapter-lessons') || '[]')
+      const done = ids.filter((id) => completed.has(id)).length
+      const chapterPct = ids.length > 0 ? Math.round((done / ids.length) * 100) : 0
+      const countEl = card.querySelector(`[data-chapter-count="${chapterId}"]`)
+      const barEl = card.querySelector<HTMLElement>(`[data-chapter-bar="${chapterId}"]`)
+      if (countEl) countEl.textContent = `${done} / ${ids.length} hoàn thành`
+      if (barEl) barEl.style.width = `${chapterPct}%`
+    })
+  }
+
+  document.querySelectorAll<HTMLInputElement>('[data-roadmap-check]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const id = cb.getAttribute('data-roadmap-check')
+      if (id) toggleLessonProgress(id, validIds)
+    })
+  })
+
+  // Level filter tabs
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('.level-filter-btn')
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const level = btn.getAttribute('data-level-filter') || 'all'
+      filterBtns.forEach((b) => {
+        const active = b === btn
+        b.className = active
+          ? 'level-filter-btn rounded-full bg-slate-900 px-3.5 py-1 text-xs font-semibold text-white transition dark:bg-emerald-600'
+          : 'level-filter-btn rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-medium text-slate-600 transition hover:border-emerald-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+      })
+
+      document.querySelectorAll<HTMLElement>('[data-chapter-card]').forEach((card) => {
+        const cardLevel = card.getAttribute('data-chapter-level')
+        const visible = level === 'all' || cardLevel === level
+        card.classList.toggle('hidden', !visible)
+      })
+    })
+  })
+
+  // Export / Import / Reset
+  document.getElementById('export-progress-btn')?.addEventListener('click', () => {
+    exportProgressJson(validIds)
+    showStatus('Đã xuất file JSON tiến độ học tập.')
+  })
+
+  document.getElementById('import-progress-input')?.addEventListener('change', async (e) => {
+    const input = e.target as HTMLInputElement
+    const file = input.files?.[0]
+    if (!file) return
+    const text = await file.text()
+    const result = importProgressJson(text, validIds)
+    input.value = ''
+    if (result.ok) {
+      showStatus(`Đã khôi phục thành công ${result.count} bài học đã hoàn thành.`)
+    } else {
+      showStatus(result.error, true)
+    }
+  })
+
+  document.getElementById('reset-progress-btn')?.addEventListener('click', () => {
+    resetLessonProgress()
+    showStatus('Đã đặt lại toàn bộ tiến độ về 0%.')
+  })
+
+  renderBoardProgress()
+  window.addEventListener(PROGRESS_EVENT, renderBoardProgress)
+  window.addEventListener('storage', (e) => {
+    if (e.key === PROGRESS_STORAGE_KEY) renderBoardProgress()
+  })
+</script>

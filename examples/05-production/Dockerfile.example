@@ -1,0 +1,27 @@
+# Stage 1: Build TypeScript sang JavaScript thuần
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY examples ./examples
+RUN ./node_modules/.bin/tsc \
+  --target ES2022 --module NodeNext --moduleResolution NodeNext \
+  --esModuleInterop --skipLibCheck --strict \
+  --outDir dist examples/05-production/04-health-graceful-shutdown.ts
+
+# Stage 2: Chỉ cài production dependencies (bỏ devDependencies)
+FROM node:22-alpine AS dependencies
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev --ignore-scripts
+
+# Stage 3: Runtime image tối giản, chạy bằng non-root user "node"
+FROM node:22-alpine AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/dist ./dist
+COPY --chown=node:node package.json ./
+USER node
+EXPOSE 3000
+CMD ["node", "dist/05-production/04-health-graceful-shutdown.js"]

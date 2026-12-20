@@ -1,0 +1,49 @@
+{
+  "name": "nodejs-backend-roadmap",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "db:generate": "prisma generate",
+    "typecheck": "tsc -p tsconfig.examples.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "cors": "^2",
+    "express": "^5",
+    "express-rate-limit": "^8",
+    "helmet": "^9",
+    "jsonwebtoken": "^9",
+    "pg": "^8",
+    "pino": "^10.4.0",
+    "swagger-ui-express": "^5",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/cors": "^2",
+    "@types/express": "^5",
+    "@types/jsonwebtoken": "^9",
+    "@types/node": "^22",
+    "@types/pg": "^8",
+    "@types/supertest": "^6",
+    "@types/swagger-ui-express": "^4",
+    "astro": "^5.18.2",
+    "prisma": "^6.19.3",
+    "supertest": "^7",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.7"
+  }
+}

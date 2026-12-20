@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import RoadmapBoard from '../components/RoadmapBoard.astro'
+import { withBase } from '../lib/curriculum'
+
+const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order)
+---
+
+<BaseLayout title="Node.js Backend Roadmap" lessons={lessons}>
+  <div class="mx-auto max-w-5xl space-y-10">
+    <!-- Hero -->
+    <section class="relative overflow-hidden rounded-3xl border border-slate-200 bg-white px-6 py-10 shadow-xs sm:px-10 sm:py-12 dark:border-slate-800 dark:bg-slate-900/70">
+      <div class="max-w-3xl space-y-4">
+        <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300">
+          <span>Astro 5 · Vite · Tailwind v4</span>
+          <span>•</span>
+          <span>6 Chương · 18 Bài học nhỏ</span>
+        </div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          Lộ trình học <span class="text-emerald-600 dark:text-emerald-400">Node.js Backend</span> từ Cơ bản tới Nâng cao
+        </h1>
+
+        <p class="text-base leading-relaxed text-slate-600 dark:text-slate-300">
+          Tập trung 100% tư duy Backend thực chiến: từ Event Loop, Streams, Express 5 + Zod, PostgreSQL (pg &amp; Prisma), JWT Refresh Token Rotation, RBAC/Swagger đến Pino Logging, Docker Multi-stage, Caching Stampede, Job Queue và Modular Monolith. Mỗi bài ngắn gọn kèm <strong>1–2 ví dụ TypeScript chạy thật</strong> bằng <code class="rounded bg-slate-100 px-1.5 py-0.5 text-sm dark:bg-slate-800">npx tsx</code>.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a
+            href={withBase('lessons/01-foundations/01-event-loop')}
+            class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+          >
+            Bắt đầu từ Bài 01 →
+          </a>
+          <a
+            href={withBase('getting-started')}
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-400 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500"
+          >
+            Cài đặt &amp; Chạy ví dụ local
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="mt-8 grid gap-3 border-t border-slate-100 pt-6 sm:grid-cols-3 dark:border-slate-800">
+        <div class="rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-950/60">
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Cấu trúc bài học</div>
+          <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">18 bài ngắn · 5–10 phút/bài</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-950/60">
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Single Source of Truth</div>
+          <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">Code nhúng sống từ examples/</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-950/60">
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Kiểm chứng tự động</div>
+          <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">Vitest + Supertest pass 100%</div>
+        </div>
+      </div>
+    </section>
+
+    <RoadmapBoard lessons={lessons} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TaskStatus {
+  TODO
+  DOING
+  DONE
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  email        String @unique
+  passwordHash String
+  tasks        Task[]
+}
+
+model Category {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  tasks Task[]
+}
+
+model Task {
+  id         Int        @id @default(autoincrement())
+  title      String
+  status     TaskStatus @default(TODO)
+  createdAt  DateTime   @default(now())
+  categoryId Int?
+  category   Category?  @relation(fields: [categoryId], references: [id])
+  ownerId    Int?
+  owner      User?      @relation(fields: [ownerId], references: [id])
+  tags       Tag[]
+
+  @@index([status, createdAt])
+}
+
+model Tag {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  tasks Task[]
+}

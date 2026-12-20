@@ -1,0 +1,106 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { lessonUrl } from '../lib/curriculum'
+
+interface Props {
+  lessonId: string
+  allLessonIds: string[]
+  prevLesson?: CollectionEntry<'lessons'>
+  nextLesson?: CollectionEntry<'lessons'>
+}
+
+const { lessonId, allLessonIds, prevLesson, nextLesson } = Astro.props
+---
+
+<div
+  id="lesson-actions"
+  data-lesson-id={lessonId}
+  data-all-ids={JSON.stringify(allLessonIds)}
+  class="mt-10 space-y-6 border-t border-slate-200 pt-6 dark:border-slate-800"
+>
+  <div class="flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-900/70">
+    <div>
+      <p class="text-sm font-semibold text-slate-900 dark:text-white">
+        Bạn đã nắm vững và chạy thử ví dụ bài này?
+      </p>
+      <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+        Đánh dấu hoàn thành để cập nhật thanh tiến độ lộ trình trên trình duyệt.
+      </p>
+    </div>
+
+    <button
+      id="toggle-lesson-complete-btn"
+      type="button"
+      class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-emerald-600 bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
+    >
+      Đánh dấu hoàn thành
+    </button>
+  </div>
+
+  <div class="grid gap-3 sm:grid-cols-2">
+    {prevLesson ? (
+      <a
+        href={lessonUrl(prevLesson)}
+        class="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-emerald-400 dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-emerald-600"
+      >
+        <div class="text-xs font-medium text-slate-400">← Bài trước</div>
+        <div class="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-100">
+          {String(prevLesson.data.order).padStart(2, '0')}. {prevLesson.data.title}
+        </div>
+      </a>
+    ) : (
+      <div></div>
+    )}
+
+    {nextLesson && (
+      <a
+        href={lessonUrl(nextLesson)}
+        class="rounded-xl border border-slate-200 bg-white p-4 text-right transition hover:border-emerald-400 dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-emerald-600"
+      >
+        <div class="text-xs font-medium text-slate-400">Bài tiếp theo →</div>
+        <div class="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-100">
+          {String(nextLesson.data.order).padStart(2, '0')}. {nextLesson.data.title}
+        </div>
+      </a>
+    )}
+  </div>
+</div>
+
+<script>
+  import {
+    loadCompletedLessons,
+    PROGRESS_EVENT,
+    PROGRESS_STORAGE_KEY,
+    toggleLessonProgress,
+  } from '../lib/progress'
+
+  const container = document.getElementById('lesson-actions')
+  const btn = document.getElementById('toggle-lesson-complete-btn')
+  const lessonId = container?.getAttribute('data-lesson-id') || ''
+  const rawAll = container?.getAttribute('data-all-ids')
+  const validIds = new Set<string>(rawAll ? JSON.parse(rawAll) : [])
+
+  function syncButton() {
+    if (!btn || !lessonId) return
+    const isDone = loadCompletedLessons(validIds).includes(lessonId)
+    if (isDone) {
+      btn.textContent = '✓ Đã hoàn thành bài này'
+      btn.className =
+        'inline-flex shrink-0 items-center gap-2 rounded-xl border border-emerald-500 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-950/80 dark:text-emerald-300 dark:hover:bg-emerald-950'
+    } else {
+      btn.textContent = 'Đánh dấu hoàn thành'
+      btn.className =
+        'inline-flex shrink-0 items-center gap-2 rounded-xl border border-emerald-600 bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700'
+    }
+  }
+
+  btn?.addEventListener('click', () => {
+    if (lessonId) toggleLessonProgress(lessonId, validIds)
+  })
+
+  syncButton()
+  window.addEventListener(PROGRESS_EVENT, syncButton)
+  window.addEventListener('storage', (e) => {
+    if (e.key === PROGRESS_STORAGE_KEY) syncButton()
+  })
+</script>
